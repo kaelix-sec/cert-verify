@@ -15,7 +15,7 @@ async function loadCertificate() {
     const certificates = await response.json();
 
     // Old QR links without an ID show the original certificate.
-    const oldCertificateId = "KS-OLD-DINESH-001";
+    const oldCertificateId = "Ikl67dk";
 
     const selectedId = certificateId || oldCertificateId;
 
