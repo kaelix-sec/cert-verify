@@ -6,7 +6,9 @@ async function loadCertificate() {
   const certificateId = params.get("id");
 
   try {
-    const response = await fetch("./certificates.json");
+    const response = await fetch("./certificates.json?v=2", {
+  cache: "no-store"
+});
 
     if (!response.ok) {
       throw new Error("Certificate records could not be loaded.");
