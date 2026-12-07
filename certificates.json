@@ -43,5 +43,16 @@
     "address": "Proddatur, Y.S.R Dist, AP-516360",
     "branch": "EEE",
     "status": "valid"
+  },
+  {
+    "id": "N8vK3pQ",
+    "name": "MUDE NARESH NAIK",
+    "course": "VLSI",
+    "duration": "01/06/2026 to 01/07/2026",
+    "roll": "1012503924",
+    "college": "YSR Engineering College of Yogi Vemana University",
+    "address": "Proddatur, Y.S.R Dist, AP-516360",
+    "branch": "EEE",
+    "status": "valid"
   }
 ]
