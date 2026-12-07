@@ -6,9 +6,9 @@ async function loadCertificate() {
   const certificateId = params.get("id");
 
   try {
-    const response = await fetch("./certificates.json?v=2", {
-  cache: "no-store"
-});
+    const response = await fetch("./certificates.json?v=3", {
+      cache: "no-store"
+    });
 
     if (!response.ok) {
       throw new Error("Certificate records could not be loaded.");
@@ -16,9 +16,8 @@ async function loadCertificate() {
 
     const certificates = await response.json();
 
-    // Old QR links without an ID show the original certificate.
+    // Preserve the original QR fallback.
     const oldCertificateId = "Ikl67dk";
-
     const selectedId = certificateId || oldCertificateId;
 
     const certificate = certificates.find(
@@ -54,25 +53,87 @@ async function loadCertificate() {
         "'": "&#39;"
       })[character]);
 
+    // Generate the decorative scalloped seal.
+    const sealPoints = Array.from({ length: 64 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 64 - Math.PI / 2;
+      const radius = i % 2 === 0 ? 112 : 103;
+
+      return `${150 + radius * Math.cos(angle)},${150 + radius * Math.sin(angle)}`;
+    }).join(" ");
+
+    const seal = `
+      <svg class="verified-seal"
+           viewBox="0 0 300 300"
+           role="img"
+           aria-label="Verified certificate seal">
+
+        <defs>
+          <path id="topSealText"
+            d="M 75,150 A 75,75 0 0,1 225,150" />
+          <path id="bottomSealText"
+            d="M 75,150 A 75,75 0 0,0 225,150" />
+        </defs>
+
+        <polygon points="${sealPoints}" fill="#62bd32"/>
+
+        <circle cx="150" cy="150" r="96"
+                fill="#62bd32" stroke="#ffffff" stroke-width="4"/>
+
+        <circle cx="150" cy="150" r="77"
+                fill="#287e27" stroke="#ffffff" stroke-width="3"/>
+
+        <circle cx="150" cy="150" r="62"
+                fill="none" stroke="#ffffff" stroke-width="2"/>
+
+        <text class="seal-curve">
+          <textPath href="#topSealText"
+                    startOffset="50%" text-anchor="middle">
+            VERIFIED
+          </textPath>
+        </text>
+
+        <text class="seal-stars" x="150" y="117"
+              text-anchor="middle">★ ★ ★</text>
+
+        <text class="seal-stars" x="150" y="192"
+              text-anchor="middle">★ ★ ★</text>
+
+        <text class="seal-curve">
+          <textPath href="#bottomSealText"
+                    startOffset="50%" text-anchor="middle">
+            VERIFIED
+          </textPath>
+        </text>
+
+        <g transform="rotate(-17 150 150)">
+          <rect x="16" y="127" width="268" height="57"
+                rx="8" fill="#62bd32"
+                stroke="#ffffff" stroke-width="3"/>
+
+          <text x="150" y="169"
+                text-anchor="middle"
+                class="seal-banner-text">
+            VERIFIED
+          </text>
+        </g>
+      </svg>
+    `;
+
     document.title = `Verified Certificate - ${certificate.name}`;
 
     container.innerHTML = `
-      <div class="top-bar">Credential Verification</div>
+      <div class="top-bar">Kaelix Sec</div>
 
-      <h1>Verified Certificate – ${safe(certificate.name)}</h1>
+      <h1>Kaelix Sec Verified Certificate – ${safe(certificate.name)}</h1>
 
       <div class="badge-wrap">
-        <div class="verified-badge">
-          <span class="small">VERIFIED</span>
-          <span class="big">VERIFIED</span>
-          <span class="small">RECORD</span>
-        </div>
+        ${seal}
       </div>
 
       <div class="congrats">🎉 CONGRATULATIONS 🎉</div>
 
       <div class="subtext">
-        It's a verified record for ${safe(certificate.name)}
+        It's a verified certificate from Kaelix Sec
       </div>
 
       <ul class="certificate-details">
@@ -105,4 +166,3 @@ async function loadCertificate() {
 }
 
 loadCertificate();
-    
