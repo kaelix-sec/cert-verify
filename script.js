@@ -18,7 +18,7 @@ async function loadCertificate() {
 
     const certificates = await response.json();
 
-    // Preserve the original certificate fallback.
+    // Preserve the original QR fallback.
     const oldCertificateId = "Ikl67dk";
     const selectedId = certificateId || oldCertificateId;
 
@@ -55,7 +55,7 @@ async function loadCertificate() {
         "'": "&#39;"
       })[character]);
 
-    // Create a smooth, rounded scalloped outline.
+    // Create a smooth scalloped seal.
     function createScallopPath() {
       const center = 150;
       const outerRadius = 113;
@@ -64,12 +64,11 @@ async function loadCertificate() {
       const points = [];
 
       for (let i = 0; i < lobes * 2; i++) {
-        const angle = (Math.PI * 2 * i) / (lobes * 2)
-          - Math.PI / 2;
+        const angle =
+          (Math.PI * 2 * i) / (lobes * 2) - Math.PI / 2;
 
-        const radius = i % 2 === 0
-          ? outerRadius
-          : innerRadius;
+        const radius =
+          i % 2 === 0 ? outerRadius : innerRadius;
 
         points.push({
           x: center + radius * Math.cos(angle),
@@ -82,14 +81,12 @@ async function loadCertificate() {
         y: (a.y + b.y) / 2
       });
 
-      let path = "";
-
       const first = midpoint(
         points[points.length - 1],
         points[0]
       );
 
-      path = `M ${first.x} ${first.y}`;
+      let path = `M ${first.x} ${first.y}`;
 
       points.forEach((point, index) => {
         const next = points[(index + 1) % points.length];
@@ -102,6 +99,12 @@ async function loadCertificate() {
     }
 
     const scallop = createScallopPath();
+
+    // Keep an initial and its following name together.
+    const displayName = safe(certificate.name).replace(
+      /^([A-Za-z])\s+([A-Za-z]+)/,
+      "$1&nbsp;$2"
+    );
 
     const seal = `
       <svg
@@ -123,7 +126,6 @@ async function loadCertificate() {
           />
         </defs>
 
-        <!-- Green scalloped outer seal -->
         <path
           d="${scallop}"
           fill="#63bd32"
@@ -131,7 +133,6 @@ async function loadCertificate() {
           stroke-width="2.5"
         />
 
-        <!-- Outer circular ring -->
         <circle
           cx="150"
           cy="150"
@@ -141,7 +142,6 @@ async function loadCertificate() {
           stroke-width="3.5"
         />
 
-        <!-- Inner dark green circle -->
         <circle
           cx="150"
           cy="150"
@@ -151,7 +151,6 @@ async function loadCertificate() {
           stroke-width="3"
         />
 
-        <!-- Inner circular detail -->
         <circle
           cx="150"
           cy="150"
@@ -161,7 +160,6 @@ async function loadCertificate() {
           stroke-width="2"
         />
 
-        <!-- Upper curved lettering -->
         <text class="seal-curved-text">
           <textPath
             href="#sealTopText"
@@ -170,7 +168,6 @@ async function loadCertificate() {
           >VERIFIED</textPath>
         </text>
 
-        <!-- Upper stars -->
         <text
           class="seal-stars"
           x="150"
@@ -178,7 +175,6 @@ async function loadCertificate() {
           text-anchor="middle"
         >★ ★ ★</text>
 
-        <!-- Lower stars -->
         <text
           class="seal-stars"
           x="150"
@@ -186,7 +182,6 @@ async function loadCertificate() {
           text-anchor="middle"
         >★ ★ ★</text>
 
-        <!-- Lower curved lettering -->
         <text class="seal-curved-text">
           <textPath
             href="#sealBottomText"
@@ -195,9 +190,7 @@ async function loadCertificate() {
           >VERIFIED</textPath>
         </text>
 
-        <!-- Diagonal verification ribbon -->
         <g transform="rotate(-17 150 150)">
-
           <rect
             x="12"
             y="124"
@@ -215,7 +208,6 @@ async function loadCertificate() {
             text-anchor="middle"
             class="seal-banner-text"
           >VERIFIED</text>
-
         </g>
       </svg>
     `;
@@ -229,7 +221,8 @@ async function loadCertificate() {
       </header>
 
       <h1>
-        Kaelix Sec Verified Certificate – ${safe(certificate.name)}
+        Kaelix Sec Verified Certificate –
+        <span class="certificate-name">${displayName}</span>
       </h1>
 
       <div class="badge-wrap">
